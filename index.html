@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>LDC Tool V30 - Final Fixes</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    /* --- CSS GỐC V29 (GIỮ NGUYÊN TUYỆT ĐỐI) --- */
+    :root {
+      --bg-body: #0f172a; --bg-sidebar: #1e293b; --bg-card: #1e293b; --bg-input: #334155;
+      --primary: #6366f1; --primary-hover: #4f46e5;
+      --text-main: #f8fafc; --text-sub: #94a3b8; --border: #334155;
+      --success: #10b981; --danger: #ef4444; --warning: #f59e0b; --gold: #fbbf24; --agent: #a855f7; --info: #0ea5e9;
+      --zalo: #0068ff;
+      --shadow-modal: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+    }
+    * { box-sizing: border-box; font-family: 'Inter', sans-serif; margin: 0; padding: 0; outline: none; }
+    body { background-color: var(--bg-body); color: var(--text-main); font-size: 14px; height: 100vh; width: 100vw; overflow: hidden; }
+    
+    .app-layout { display: grid; grid-template-columns: 260px 1fr; height: 100%; width: 100%; }
+    .sidebar { background: var(--bg-sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 50; }
+    .brand { height: 70px; display: flex; align-items: center; padding: 0 24px; font-size: 20px; font-weight: 800; color: #fff; border-bottom: 1px solid var(--border); letter-spacing: 1px; }
+    .menu-list { flex: 1; padding: 20px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+    .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 10px; color: var(--text-sub); cursor: pointer; font-weight: 500; transition: 0.2s; }
+    .nav-item:hover { background: rgba(255,255,255,0.05); color: #fff; }
+    .nav-item.active { background: var(--primary); color: #fff; font-weight: 600; box-shadow: 0 4px 12px rgba(99,102,241,0.4); }
+    .nav-item.hidden-role { display: none !important; }
+    .nav-icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .logout-area { padding: 20px; border-top: 1px solid var(--border); background: rgba(0,0,0,0.1); }
+    .btn-logout { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); padding: 12px; border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+    .btn-logout:hover { background: var(--danger); color: #fff; }
+
+    .main-content { display: flex; flex-direction: column; height: 100%; overflow: hidden; background: var(--bg-body); }
+    .topbar { height: 70px; border-bottom: 1px solid var(--border); background: var(--bg-sidebar); display: flex; justify-content: space-between; align-items: center; padding: 0 32px; flex-shrink: 0; }
+    .page-title { font-size: 18px; font-weight: 700; }
+    .user-profile { display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 6px 12px; border-radius: 30px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); }
+    .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; overflow: hidden; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .content-scroll { flex: 1; overflow-y: auto; padding: 32px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 24px; }
+    .grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; position: relative; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+    .stat-label { font-size: 12px; color: var(--text-sub); font-weight: 700; text-transform: uppercase; margin-bottom: 8px; }
+    .stat-value { font-size: 32px; font-weight: 800; color: #fff; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 20px; border-radius: 8px; font-weight: 600; cursor: pointer; border: none; transition: 0.2s; font-size: 13px; }
+    .btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: rgba(16, 185, 129, 0.2); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.3); }
+    .btn-danger { background: rgba(239, 68, 68, 0.2); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
+    .btn-gold { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #000; }
+    .btn-info { background: rgba(14, 165, 233, 0.2); color: #38bdf8; border: 1px solid #0ea5e9; }
+    .btn-disabled { background: #334155; color: #64748b; cursor: not-allowed; }
+    
+    /* ZALO BUTTON (NEW) */
+    .btn-zalo { background: #0068ff; color: white; width: 100%; margin-top: 10px; font-weight: 700; border: none; box-shadow: 0 4px 10px rgba(0, 104, 255, 0.3); display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn-zalo:hover { background: #0056d6; transform: translateY(-2px); }
+    
+    .btn-sm { width: 34px; height: 34px; padding: 0; border-radius: 8px; }
+
+    input, select, textarea { width: 100%; background: #0f172a; border: 1px solid var(--border); color: #fff; padding: 12px; border-radius: 8px; font-size: 14px; margin-bottom: 0; transition: border-color 0.2s; }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2); }
+    input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); cursor: pointer; }
+
+    .table-container { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--bg-card); }
+    table { width: 100%; border-collapse: collapse; min-width: 800px; }
+    th { text-align: left; padding: 16px; background: rgba(255,255,255,0.02); color: var(--text-sub); font-size: 11px; font-weight: 700; text-transform: uppercase; border-bottom: 1px solid var(--border); white-space: nowrap;}
+    td { padding: 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    
+    .tag { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .tag-mem { background: rgba(148, 163, 184, 0.2); color: #94a3b8; }
+    .tag-ctv { background: rgba(251, 191, 36, 0.2); color: #fbbf24; }
+    .tag-daily { background: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }
+    .st-new { color: #60a5fa; } .st-done { color: #34d399; } .st-cancel { color: #ef4444; }
+    .price-mem { color: var(--text-main); font-weight: 600; }
+    .price-ctv { color: var(--gold); font-weight: 700; }
+    .price-agent { color: var(--agent); font-weight: 700; }
+    .prod-img-sm { width: 36px; height: 36px; border-radius: 6px; object-fit: cover; background: #fff; border: 1px solid var(--border); }
+    .prod-img-lg { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; background: #fff; border: 1px solid var(--border); }
+
+    /* MODAL */
+    .modal-overlay { position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: 0.3s ease; }
+    .modal-overlay.open { opacity: 1; pointer-events: auto; }
+    .modal-box { width: 600px; max-width: 90vw; background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); transform: scale(0.9) translateY(20px); transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); display: flex; flex-direction: column; overflow: hidden; }
+    .modal-overlay.open .modal-box { transform: scale(1) translateY(0); }
+    .modal-box.wide { width: 950px; max-width: 98vw; height: 90vh; }
+    .modal-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: linear-gradient(90deg, rgba(99,102,241,0.1), transparent); }
+    .modal-title { font-size: 18px; font-weight: 700; color: #fff; }
+    .modal-close { cursor: pointer; font-size: 24px; color: var(--text-sub); width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: 0.2s; }
+    .modal-close:hover { background: rgba(255,255,255,0.1); color: #fff; }
+    .modal-body { padding: 24px; max-height: 80vh; overflow-y: auto; flex:1; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+    .form-group label { font-size: 12px; font-weight: 600; color: var(--text-sub); text-transform: uppercase; }
+
+    /* INVOICE & REPORT */
+    .edit-grid { display: grid; grid-template-columns: 280px 1fr; gap: 20px; height: 100%; }
+    .edit-controls { background: var(--bg-sidebar); border-right: 1px solid var(--border); padding: 20px; overflow-y: auto; display:flex; flex-direction:column; gap:16px; }
+    .invoice-preview-area { background: #525252; display: flex; align-items: center; justify-content: center; padding: 40px; overflow: auto; border-radius: 12px; }
+    .invoice-box { width: 480px; background: #fff; color: #000; padding: 40px; font-family: 'Courier Prime', monospace; box-shadow: 0 20px 60px rgba(0,0,0,0.5); min-height: 600px; position: relative; }
+    .inv-header { text-align: center; border-bottom: 2px dashed #000; padding-bottom: 20px; margin-bottom: 20px; }
+    .inv-logo { max-width: 100px; margin-bottom: 15px; display: none; }
+    .report-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; display: flex; gap: 16px; overflow: hidden; }
+    .report-content { flex: 1; min-width: 0; } .report-img { width: 100px; height: 100px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; cursor: zoom-in; }
+    
+    /* UPLOAD BOX (XỊN XÒ) */
+    .upload-box { border: 2px dashed var(--border); border-radius: 10px; padding: 20px; text-align: center; cursor: pointer; transition: 0.2s; margin-bottom: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
+    .upload-box:hover { border-color: var(--primary); background: rgba(99,102,241,0.05); }
+
+    .hidden { display: none !important; }
+    .fullscreen { position: fixed; inset: 0; z-index: 5000; background: var(--bg-body); display: flex; align-items: center; justify-content: center; }
+    .login-box { width: 380px; padding: 40px; background: var(--bg-sidebar); border: 1px solid var(--border); border-radius: 20px; text-align: center; }
+    .spinner { width: 30px; height: 30px; border: 3px solid rgba(255,255,255,0.1); border-top-color: var(--primary); border-radius: 50%; animation: spin 1s linear infinite; }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+    @keyframes bounce { 0%, 20%, 50%, 80%, 100% {transform: translateY(0);} 40% {transform: translateY(-10px);} 60% {transform: translateY(-5px);} }
+    .gift-box-anim { width: 100px; margin: 20px auto; animation: bounce 2s infinite; cursor: pointer; filter: drop-shadow(0 0 15px rgba(251, 191, 36, 0.6)); }
+    .gift-text { color: var(--gold); font-weight: 700; margin-top: 10px; font-size: 16px; text-transform: uppercase; }
+    .wallet-card { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border: 1px solid var(--border); }
+    .req-item { background:rgba(255,255,255,0.05); padding:12px; border-radius:8px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; }
+    .prog-track { width: 100px; height: 6px; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; }
+    .prog-fill { height: 100%; background: var(--primary); border-radius: 10px; transition: width 0.3s; }
+    .days-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; display: inline-block; min-width: 80px; text-align: center;}
+    .days-ok { background: rgba(16,185,129,0.15); color: var(--success); }
+    .days-warn { background: rgba(245,158,11,0.15); color: var(--warning); }
+    .days-err { background: rgba(239,68,68,0.15); color: var(--danger); }
+    .backup-box { background: rgba(15,23,42,0.6); border: 1px dashed var(--primary); padding: 20px; border-radius: 12px; display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; }
+    .perm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: rgba(0,0,0,0.2); padding: 16px; border-radius: 8px; border: 1px solid var(--border); max-height: 300px; overflow-y: auto; }
+    .perm-item { display: flex; align-items: center; gap: 10px; font-size: 13px; cursor: pointer; padding: 8px; border-radius: 6px; transition: 0.2s; user-select: none;}
+    .perm-item:hover { background: rgba(255,255,255,0.05); }
+    .perm-item input { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); cursor: pointer; }
+    .role-badge { padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    .role-admin { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .role-staff { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .role-user { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .act-card { display: flex; gap: 16px; padding: 16px; border-bottom: 1px solid var(--border); transition: 0.2s; cursor: pointer; border-radius: 8px; position: relative; }
+    .act-card:hover { background: rgba(255,255,255,0.03); transform: translateX(5px); border-left: 3px solid var(--primary); }
+    .act-icon-box { width: 42px; height: 42px; border-radius: 12px; background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 18px; }
+    .act-info { flex: 1; }
+    .act-title { font-weight: 600; font-size: 14px; margin-bottom: 6px; color: var(--text-main); }
+    .act-meta { font-size: 12px; color: var(--text-sub); display: flex; justify-content: space-between; align-items: center; }
+    .detail-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px dashed var(--border); }
+    .detail-label { color: var(--text-sub); font-size: 12px; font-weight: 600; text-transform: uppercase; }
+    .detail-val { font-weight: 700; text-align: right; color: #fff; }
+    .detail-hl { font-size: 18px; color: var(--primary); margin-top: 15px; display: block; text-align: center; font-weight: 800; letter-spacing: 1px; }
+    .inv-control-item { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:13px; }
+    .inv-color-inp { width:40px; height:30px; border:none; border-radius:4px; cursor:pointer; padding:0; }
+  </style>
+</head>
+<body>
+
+<div id="loading" class="fullscreen hidden" style="background: rgba(15, 23, 42, 0.9); flex-direction: column; gap: 15px;">
+    <div class="spinner"></div><div style="color:var(--text-sub)">Đang đồng bộ dữ liệu...</div>
+</div>
+
+<div id="viewLogin" class="fullscreen">
+    <div class="login-box">
+        <div style="font-size: 40px; margin-bottom: 20px; color: var(--primary);">❖</div>
+        <h2 style="margin: 0 0 10px 0;">LDC TOOL V30</h2>
+        <p style="color: var(--text-sub); margin-bottom: 30px;">Hệ thống quản lý chuyên nghiệp</p>
+        <input id="login-user" placeholder="Tên đăng nhập" style="background:#0f172a">
+        <input id="login-pass" type="password" placeholder="Mật khẩu" style="background:#0f172a">
+        <button class="btn btn-primary" style="width: 100%; margin-top: 10px;" onclick="doLogin()">Đăng Nhập</button>
+    </div>
+</div>
+
+<div id="appMain" class="app-layout hidden">
+    <aside class="sidebar">
+        <div class="brand"><span>❖</span> LDC TOOL</div>
+        <div class="menu-list">
+            <div class="nav-item active" data-perm="home" onclick="switchTab('home', this)"><svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg> Tổng quan</div>
+            <div class="nav-item" data-perm="customers" onclick="switchTab('customers', this)"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Khách hàng</div>
+            <div class="nav-item" data-perm="orders" onclick="switchTab('orders', this)"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg> Đơn hàng</div>
+            <div class="nav-item" data-perm="profile" onclick="switchTab('profile', this)"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Cá nhân</div>
+            <div class="nav-item" data-perm="rewards" onclick="switchTab('rewards', this)"><svg class="nav-icon" viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg> Quà tặng</div>
+            <div class="nav-item" data-perm="pricing" onclick="switchTab('pricing', this)"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg> Bảng giá</div>
+            <div class="nav-item" data-perm="reports" onclick="switchTab('reports', this)"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Báo lỗi</div>
+            <div class="nav-item" data-perm="activities" onclick="switchTab('activities', this)"><svg class="nav-icon" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Báo cáo</div>
+            <div class="nav-item" data-perm="settings" onclick="switchTab('settings', this)"><svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Cài đặt</div>
+        </div>
+        <div class="logout-area">
+            <button class="btn-logout" onclick="doLogout()"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> ĐĂNG XUẤT</button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div class="page-title" id="pageTitle">Tổng quan</div>
+            <div class="user-profile" onclick="if(ME && ME.role !== 'Admin') switchTab('profile')">
+                <div style="text-align: right;">
+                    <div style="font-weight: 600;" id="me-name">...</div>
+                    <div style="font-size: 11px; color: var(--text-sub);" id="me-role">...</div>
+                </div>
+                <div class="avatar"><img id="me-avatar" src=""></div>
+            </div>
+        </header>
+
+        <div class="content-scroll">
+            <section id="tab-home" class="view hidden"><div class="grid-3"><div class="card"><div class="stat-label">TỔNG KHÁCH HÀNG</div><div class="stat-value" id="st-total">0</div></div><div class="card"><div class="stat-label">TỔNG ĐƠN HÀNG</div><div class="stat-value" id="st-total-ord">0</div></div><div class="card"><div class="stat-label">DOANH THU</div><div class="stat-value" style="color: var(--success);" id="st-rev">0đ</div></div></div></section>
+            
+            <section id="tab-customers" class="view hidden"><div style="display: flex; justify-content: space-between; margin-bottom: 24px;"><input style="width: 300px; margin-bottom:0" id="search-inp" placeholder="Tìm kiếm khách hàng..." oninput="renderCustomers()"><button class="btn btn-primary" onclick="addCustomerModal()">+ Thêm Khách</button></div><div class="table-container"><table><thead><tr><th>Thông tin khách hàng</th><th>Liên hệ</th><th>Hạng TV</th><th>Trạng thái</th><th>Ghi chú</th><th style="text-align:right">Thao tác</th></tr></thead><tbody id="tb-customers"></tbody></table></div></section>
+            
+            <section id="tab-orders" class="view hidden">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 24px;">
+                    <input style="width: 300px; margin-bottom:0" id="search-order" placeholder="Tìm đơn hàng...">
+                    <button class="btn btn-success" onclick="addOrderModal()">+ Tạo Đơn Mới</button>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Ảnh SP</th>
+                                <th>Sản phẩm / Ngày mua</th>
+                                <th>SDT / Zalo</th>
+                                <th>Số tiền</th>
+                                <th>Ngày hết hạn</th>
+                                <th>Đếm ngược</th>
+                                <th width="150">Tiến độ</th>
+                                <th style="text-align:right">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tb-orders"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="tab-pricing" class="view hidden"><div style="display: flex; justify-content: flex-end; margin-bottom: 20px;"><button class="btn btn-primary r-admin" onclick="addPricingModal()">+ Thêm Sản Phẩm</button></div><div class="table-container"><table><thead><tr><th>Ảnh</th><th>Sản phẩm</th><th>Loại</th><th>Thời hạn</th><th class="price-mem">Giá Khách</th><th class="price-ctv">Giá CTV</th><th class="price-agent">Giá Đại lý</th><th>Ghi chú</th><th style="text-align:right">Thao tác</th></tr></thead><tbody id="tb-pricing"></tbody></table></div></section>
+            
+            <section id="tab-rewards" class="view hidden"><div class="grid-2-1"><div class="card wallet-card"><div style="color: rgba(255,255,255,0.8); font-size: 12px; font-weight: 700; text-transform: uppercase;">Ví Hoa Hồng</div><div class="wallet-hl" id="wallet-balance">0đ</div><div style="font-size:12px;color:rgba(255,255,255,0.6);margin-bottom:10px">Điều kiện rút: Số dư ≥ 200.000đ</div><button class="btn btn-disabled" id="btn-withdraw" style="background: #fff; color: var(--bg-body); border: none; align-self: flex-start; font-weight:800" onclick="withdrawModal()">Chưa Đủ Tiền</button></div><div class="card r-admin"><div class="stat-label">Yêu Cầu Chờ Duyệt</div><div id="admin-requests" style="max-height: 200px; overflow-y: auto;"></div></div></div><div class="card" style="margin-top: 24px;"><div style="display: flex; justify-content: space-between; margin-bottom: 20px;"><h3 style="margin: 0;">Kho Quà Tặng</h3><button class="btn btn-primary r-admin" onclick="addRewardModal()">+ Thêm Quà</button></div><div id="reward-grid" class="grid-4"></div></div></section>
+            <section id="tab-reports" class="view hidden"><div class="grid-2-1"><div class="card"><div class="stat-label">GỬI YÊU CẦU HỖ TRỢ</div><div style="display: flex; flex-direction: column; gap: 16px; margin-top: 10px;"><label class="upload-box" for="r-img-file"><div style="font-size:24px;margin-bottom:5px">📷</div><div style="font-size:12px;color:var(--text-sub)">Tải ảnh lỗi (Nếu có)</div></label><input type="file" id="r-img-file" accept="image/*" class="hidden"><input id="r-prod" placeholder="Sản phẩm gặp lỗi"><textarea id="r-desc" rows="4" placeholder="Mô tả chi tiết vấn đề..."></textarea><button class="btn btn-primary" onclick="submitReport()">Gửi Yêu Cầu</button></div></div><div class="card"><div class="stat-label">LỊCH SỬ HỖ TRỢ</div><div id="report-list" style="margin-top: 10px; max-height: 600px; overflow-y:auto"></div></div></div></section>
+            <section id="tab-activities" class="view hidden"><div class="card"><div class="stat-label">NHẬT KÝ HOẠT ĐỘNG</div><div id="activity-list" style="margin-top: 20px;"></div></div></section>
+
+            <section id="tab-settings" class="view hidden">
+                <div class="backup-box">
+                    <div><div style="font-weight:700; font-size:16px; margin-bottom:4px">💾 Sao lưu & Khôi phục Dữ liệu</div><div class="backup-info">Lưu ý: Nạp dữ liệu sẽ xóa đè dữ liệu cũ. Hãy dùng khi đổi thiết bị.</div></div>
+                    <div style="display:flex; gap:10px"><button class="btn btn-success" onclick="backupData()">⬇ Tải Dữ liệu (Backup)</button><label class="btn btn-danger" style="cursor:pointer">⬆ Nạp Dữ liệu (Restore) <input type="file" hidden onchange="restoreData(this)"></label></div>
+                </div>
+                <div class="card" style="margin-bottom:24px">
+                     <div style="font-weight:700; font-size:16px; margin-bottom:10px">⚙️ Cấu hình Hoa Hồng</div>
+                     <div style="display:flex; align-items:center; gap:12px"><span>Tỷ lệ hoa hồng (%):</span><input type="number" id="sys-rate" style="width:100px;margin:0" value="10"><button class="btn btn-primary" onclick="saveConfig()">Lưu Cấu Hình</button></div>
+                </div>
+                <div class="grid-3">
+                    <div class="card"><div class="stat-label">TỔNG TÀI KHOẢN</div><div class="stat-value" id="st-users">0</div></div>
+                    <div class="card"><div class="stat-label" style="color:var(--danger)">QUẢN TRỊ VIÊN</div><div class="stat-value" id="st-admins">0</div></div>
+                    <div class="card"><div class="stat-label" style="color:var(--gold)">CỘNG TÁC VIÊN</div><div class="stat-value" id="st-staffs">0</div></div>
+                </div>
+                <div class="card" style="margin-top:24px">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px">
+                        <h3 style="margin:0">Quản lý Phân Quyền</h3>
+                        <div style="display:flex; gap:10px"><input id="search-user" placeholder="Tìm theo tên/SĐT..." style="width:250px;margin:0" oninput="renderSettings()"><button class="btn btn-primary" onclick="addUserModal()">+ Thêm Tài khoản</button></div>
+                    </div>
+                    <div class="table-container">
+                        <table><thead><tr><th>Tài khoản / Họ tên</th><th>Liên hệ</th><th>Vai trò</th><th>Trạng thái</th><th style="text-align:right">Thao tác</th></tr></thead><tbody id="tb-users"></tbody></table>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="tab-profile" class="view hidden">
+                <div class="card" style="align-items: center; max-width: 500px; margin: 0 auto; text-align:center">
+                    <div style="width: 80px; height: 80px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; margin-bottom: 16px; color:#fff">👤</div>
+                    <h2 id="prof-name-big" style="margin: 0 0 4px 0;">User</h2>
+                    <div id="prof-role-big" style="color: var(--primary); font-weight: 700; margin-bottom:20px">Role</div>
+                    
+                    <div class="card wallet-card" style="width:100%; margin-bottom:20px; text-align:left; border:1px solid rgba(255,255,255,0.1)">
+                        <div style="color: rgba(255,255,255,0.8); font-size: 12px; font-weight: 700;">VÍ HOA HỒNG</div>
+                        <div class="wallet-hl" id="prof-wallet">0đ</div>
+                    </div>
+
+                    <button class="btn btn-danger" style="margin-top:0; width:100%" onclick="switchTab('reports')">🚨 GỬI BÁO LỖI</button>
+                    <div id="gift-area" style="display:none; margin-top:30px; border-top:1px dashed var(--border); padding-top:20px"><img src="https://cdn-icons-png.flaticon.com/512/4213/4213958.png" class="gift-box-anim" onclick="switchTab('rewards')"><div class="gift-text">Bạn Có Quà!</div></div>
+                    <div style="width: 100%; margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--border);"><div class="stat-label">Lịch sử mua hàng</div><div class="table-container" style="margin-top: 12px;"><table><thead><tr><th>SP</th><th>Giá</th><th>Ngày</th></tr></thead><tbody id="tb-my-orders"></tbody></table></div></div>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+
+<div id="modal" class="modal-overlay">
+    <div class="modal-box">
+        <div class="modal-header"><div id="m-title">Title</div><div class="modal-close" onclick="closeModal()">✕</div></div>
+        <div class="modal-body" id="m-body"></div>
+    </div>
+</div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycby9ww2jEQTuVyXD7kzvOlpqjkvaoWaXYEguRGm0MPjlNLOlEx-Kvi1hT3OqEA3qh1c1/exec";
+let ME = null; const COMMISSION_RATE = 0.1;
+let currentRenewId = null; let currentEditId = null; let currentReportId = null; let currentEditPricingId = null; let currentEditCusId = null; let currentEditUserId = null;
+
+const SVG = {
+    trash: `<svg class="nav-icon" style="color:var(--danger)" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`,
+    check: `<svg class="nav-icon" style="color:var(--success)" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`,
+    edit: `<svg class="nav-icon" style="color:var(--text-main)" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`,
+    gift: `<svg class="nav-icon" style="width:40px;height:40px;color:var(--primary)" viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>`,
+    clock: `<svg class="nav-icon" style="color:#fff" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+    print: `<svg class="nav-icon" style="color:var(--info)" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>`,
+    lock: `<svg class="nav-icon" style="color:var(--text-sub)" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
+    unlock: `<svg class="nav-icon" style="color:var(--success)" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>`,
+    zalo: `<svg class="nav-icon" style="color:white;width:18px;height:18px" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12c0 5.52 4.48 10 10 10 5.52 0 10-4.48 10-10 0-5.52-4.48-10-10-10zm-1 14h-2v-2h2v2zm0-4h-2V7h2v5z"/></svg>`
+};
+
+function loading(s) { document.getElementById('loading').classList.toggle('hidden', !s); }
+function openModal(t,h,wide=false) { 
+    document.getElementById('m-title').innerText=t; 
+    document.getElementById('m-body').innerHTML=h; 
+    document.querySelector('.modal-box').classList.toggle('wide', wide);
+    document.getElementById('modal').classList.add('open'); 
+}
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+function openZalo(msg) { window.open(`https://zalo.me/?text=${encodeURIComponent(msg)}`, '_blank'); }
+const fmtMoney = n => Number(n).toLocaleString('vi-VN') + 'đ';
+
+// DATA HELPERS
+function compressImage(file) { return new Promise((resolve) => { const reader = new FileReader(); reader.readAsDataURL(file); reader.onload = (e) => { const img = new Image(); img.src = e.target.result; img.onload = () => { const canvas = document.createElement('canvas'); const ctx = canvas.getContext('2d'); const maxWidth = 300; const scale = maxWidth / img.width; canvas.width = maxWidth; canvas.height = img.height * scale; ctx.drawImage(img, 0, 0, canvas.width, canvas.height); resolve(canvas.toDataURL('image/jpeg', 0.7)); }; }; }); }
+function stdDate(s) { if(!s) return ""; if(typeof s==='string'&&s.includes('/')) return s; if(typeof s==='string'&&s.match(/^\d{4}-\d{2}-\d{2}$/)) {const[y,m,d]=s.split('-');return `${d}/${m}/${y}`;} const d=new Date(s); if(isNaN(d))return s; return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`; }
+function parseVN(s) { if(!s) return new Date(); if(typeof s==='string'&&s.includes('/')) {const[d,m,y]=s.split('/'); return new Date(y,m-1,d);} return new Date(s); }
+function addDays(dObj, n) { const d=new Date(dObj); d.setDate(d.getDate()+n); return d; }
+function diffDays(s) { const t=parseVN(s); const n=new Date(); n.setHours(0,0,0,0); t.setHours(0,0,0,0); return Math.ceil((t-n)/(864e5)); }
+const todayYMD = () => new Date().toISOString().split('T')[0];
+
+async function api(act, tbl, d={}, id=null) { loading(true); try { const res = await fetch(`${API_URL}?action=${act}&table=${tbl}${id?`&id=${id}`:''}`, {method: act==='read'?'GET':'POST', body: act!=='read'?JSON.stringify(d):null}); loading(false); return await res.json(); } catch(e) { loading(false); alert("Lỗi kết nối!"); return null; } }
+async function dbGetAll(t) { const r = await api('read', t); return Array.isArray(r) ? r : []; }
+async function dbPut(t, d) { await api('upsert', t, d); }
+async function dbDel(t, id) { await api('delete', t, {}, id); }
+async function dbGet(t, id) { const all = await dbGetAll(t); return all.find(x => x[t==='users'?'username':'id'] == id); }
+
+// APP LOGIC
+async function initApp() {
+    const users = await dbGetAll("users");
+    if(users.length === 0) await dbPut("users", {username:"admin", password:"123456", role:"Admin", name:"System Admin", permissions:"home,customers,orders,activities,pricing,rewards,reports,settings"});
+    const saved = localStorage.getItem("crm_user");
+    if(saved) { const u = users.find(x => x.username === saved); if(u) { ME = u; enterApp(); } }
+}
+
+async function doLogin() { 
+    const u = document.getElementById("login-user").value; const p = document.getElementById("login-pass").value; 
+    const user = await dbGet("users", u); 
+    if(user && user.password == p) { 
+        if(user.status === 'Locked') { alert("Tài khoản của bạn đã bị khóa!"); return; }
+        ME = user; localStorage.setItem("crm_user", ME.username); enterApp(); 
+    } else { alert("Sai thông tin!"); } 
+}
+function enterApp() { document.getElementById("viewLogin").classList.add("hidden"); document.getElementById("appMain").classList.remove("hidden"); document.getElementById("me-name").innerText = ME.name; document.getElementById("me-role").innerText = ME.role; document.getElementById("me-avatar").src = `https://ui-avatars.com/api/?name=${ME.name}&background=6366f1&color=fff`; if(ME.role !== 'Admin') document.querySelectorAll(".r-admin").forEach(e => e.classList.add("hidden")); const perms = (ME.permissions || "").split(','); document.querySelectorAll(".nav-item").forEach(el => { if(!perms.includes(el.dataset.perm)) el.classList.add("hidden-role"); }); switchTab(ME.role === 'Admin' ? 'home' : 'profile'); }
+function doLogout() { localStorage.removeItem("crm_user"); location.reload(); }
+function switchTab(tab, el) { document.querySelectorAll(".view").forEach(e => e.classList.add("hidden")); document.getElementById("tab-"+tab).classList.remove("hidden"); document.querySelectorAll(".nav-item").forEach(e => e.classList.remove("active")); if(el) el.classList.add("active"); if(tab==='home') renderStats(); if(tab==='customers') renderCustomers(); if(tab==='orders') renderOrders(); if(tab==='pricing') renderPricing(); if(tab==='rewards') renderRewards(); if(tab==='settings') renderSettings(); if(tab==='reports') renderReports(); if(tab==='activities') renderActivities(); if(tab==='profile') renderProfile(); }
+
+// --- RENDERERS ---
+async function renderStats() { const c = await dbGetAll("customers"), o = await dbGetAll("orders"); document.getElementById("st-total").innerText = c.length; document.getElementById("st-total-ord").innerText = o.length; document.getElementById("st-rev").innerText = fmtMoney(o.reduce((s,i)=>s+Number(i.amount||0),0)); }
+
+async function renderCustomers() {
+    const l = await dbGetAll("customers");
+    const isAdmin = ME.role === 'Admin';
+    const q = (document.getElementById("search-inp")?.value || "").toLowerCase();
+    document.getElementById("tb-customers").innerHTML = l.filter(c => c.name.toLowerCase().includes(q) || c.phone.includes(q)).map(c => `
+        <tr>
+            <td><div style="font-weight:700">${c.name}</div><div style="font-size:11px;color:var(--text-sub)">${c.id}</div></td>
+            <td>${c.phone}</td>
+            <td><span class="tag tag-mem">${c.tier||'Thành viên'}</span></td>
+            <td><span class="st-new" style="font-weight:600">${c.status||'Mới'}</span></td>
+            <td>${c.note||'-'}</td>
+            <td style="text-align:right">
+                ${isAdmin ? `<button class="btn btn-sm btn-primary" onclick="editCus('${c.id}')">${SVG.edit}</button> <button class="btn btn-sm btn-danger" onclick="delItem('customers','${c.id}')">${SVG.trash}</button>` : ''}
+            </td>
+        </tr>`).join("");
+}
+
+async function renderOrders() {
+    const l = await dbGetAll("orders");
+    const isAdmin = ME.role === 'Admin';
+    document.getElementById("tb-orders").innerHTML = l.map(o => {
+        const showBuy = stdDate(o.buyDate); const showExp = stdDate(o.expDate);
+        const start = parseVN(showBuy); const end = parseVN(showExp); const now = new Date();
+        let percent = 0; if(start && end) { const total = Math.abs(end - start); const elapsed = Math.abs(now - start); percent = (elapsed / total) * 100; if(now > end) percent = 100; if(now < start) percent = 0; }
+        const daysLeft = diffDays(showExp); let badgeClass = 'days-ok'; let badgeText = `Còn ${daysLeft} ngày`; if(daysLeft <= 7) badgeClass = 'days-warn'; if(daysLeft <= 0) { badgeClass = 'days-err'; badgeText = 'Hết hạn'; }
+        const img = o.img || 'https://via.placeholder.com/36';
+        return `<tr>
+            <td><img src="${img}" class="prod-img-sm"></td>
+            <td><div style="font-weight:700">${o.product}</div><div style="font-size:11px;color:var(--text-sub)">${showBuy}</div></td>
+            <td><div style="font-weight:600">${o.phone}</div></td>
+            <td style="color:var(--success);font-weight:700">${fmtMoney(o.amount)}</td>
+            <td>${showExp}</td>
+            <td><span class="days-badge ${badgeClass}">${badgeText}</span></td>
+            <td><div class="prog-track"><div class="prog-fill" style="width:${percent}%"></div></div><div style="font-size:10px;text-align:right;margin-top:2px">${Math.round(percent)}%</div></td>
+            <td style="text-align:right;display:flex;gap:6px;justify-content:flex-end">
+                <button class="btn btn-sm btn-info" title="In Hóa Đơn" onclick="openInvoiceGenerator('${o.id}')">${SVG.print}</button>
+                ${isAdmin ? `
+                <button class="btn btn-sm btn-primary" title="Sửa" onclick="editOrder('${o.id}')">${SVG.edit}</button>
+                <button class="btn btn-sm btn-primary" style="background:#8b5cf6;border-color:#7c3aed" title="Gia hạn" onclick="openRenewModal('${o.id}')">${SVG.clock}</button>
+                <button class="btn btn-sm btn-danger" title="Xóa" onclick="delItem('orders','${o.id}')">${SVG.trash}</button>` : ''}
+            </td>
+        </tr>`;
+    }).join("");
+}
+
+async function renderPricing() {
+    const l = await dbGetAll("pricing");
+    const isAdmin = ME.role === 'Admin';
+    document.getElementById("tb-pricing").innerHTML = l.map(p => `
+        <tr>
+            <td><img src="${p.img||'https://via.placeholder.com/40'}" class="prod-img-lg"></td>
+            <td><div style="font-weight:700">${p.name}</div></td>
+            <td><span class="tag tag-mem">${p.type}</span></td>
+            <td>${p.dur}</td>
+            <td class="price-mem">${fmtMoney(p.p1)}</td>
+            <td class="price-ctv">${fmtMoney(p.p2)}</td>
+            <td class="price-agent">${fmtMoney(p.p3)}</td>
+            <td style="font-size:12px;color:var(--text-sub);max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.note||'-'}</td>
+            <td style="text-align:right">
+                ${isAdmin ? `<button class="btn btn-sm btn-primary" onclick="editPricing('${p.id}')">${SVG.edit}</button> <button class="btn btn-sm btn-danger" onclick="delItem('pricing','${p.id}')">${SVG.trash}</button>` : ''}
+            </td>
+        </tr>`).join("");
+}
+
+// INVOICE GEN (RESTORED LAYOUT)
+window.openInvoiceGenerator = async (id) => {
+    const o = await dbGet("orders", id); if(!o) return; const allCus = await dbGetAll("customers"); const cus = allCus.find(c => c.phone === o.phone); const cusName = cus ? cus.name : "Khách Lẻ";
+    openModal("Trình Tạo Hóa Đơn", `<div class="edit-grid"><div class="edit-controls"><div class="control-grp"><div class="form-group"><label>Màu Chủ Đạo</label><input type="color" value="#000000" onchange="updInv('title', this.value)" style="height:40px;padding:0"></div><div class="form-group"><label>Logo & Chữ Ký</label><label class="btn btn-sm btn-primary" style="width:100%;margin-bottom:5px">Tải Logo Shop <input type="file" hidden onchange="loadInvImg(this, 'logo')"></label><label class="btn btn-sm btn-gold" style="width:100%">Tải Con Dấu <input type="file" hidden onchange="loadInvImg(this, 'sign')"></label></div></div><button class="btn btn-success" style="margin-top:auto" onclick="downloadInvoiceImage('${o.id}')">💾 Tải Hóa Đơn (PNG)</button></div><div class="invoice-preview-area"><div id="invoice-node" class="invoice-box" contenteditable="true"><img id="inv-logo-img" class="inv-logo" style="display:none;max-width:80px;margin-bottom:15px"><div class="inv-header" style="text-align:center;border-bottom:2px dashed #000;padding-bottom:20px;margin-bottom:20px"><div class="inv-title" style="font-size:24px;font-weight:800;color:#000">HÓA ĐƠN BÁN HÀNG</div><div class="inv-meta">Mã đơn: #${o.id}</div><div class="inv-meta">Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}</div></div><div class="inv-body"><div class="inv-sec-title" style="font-weight:700;border-bottom:1px solid #000;padding-bottom:5px;margin-bottom:10px">KHÁCH HÀNG</div><div class="inv-row" style="display:flex;justify-content:space-between;margin-bottom:8px"><span>Họ tên:</span> <span>${cusName}</span></div><div class="inv-row" style="display:flex;justify-content:space-between;margin-bottom:8px"><span>SĐT:</span> <span>${o.phone}</span></div><div class="inv-sec-title" style="font-weight:700;border-bottom:1px solid #000;padding-bottom:5px;margin-bottom:10px;margin-top:20px">CHI TIẾT ĐƠN HÀNG</div><div class="inv-row" style="display:flex;justify-content:space-between;margin-bottom:8px"><span>Sản phẩm:</span> <span>${o.product}</span></div><div class="inv-row" style="display:flex;justify-content:space-between;margin-bottom:8px"><span>Ngày mua:</span> <span>${stdDate(o.buyDate)}</span></div><div class="inv-row" style="display:flex;justify-content:space-between;margin-bottom:8px"><span>Hết hạn:</span> <span>${stdDate(o.expDate)}</span></div></div><div class="inv-total" style="border-top:2px solid #000;padding-top:10px;font-weight:800;font-size:18px;margin-top:30px;text-align:right;color:#000">TỔNG CỘNG: ${fmtMoney(o.amount)}</div><div class="inv-sign" style="margin-top:40px;text-align:right;display:none"><img id="inv-sign-img" style="max-width:120px"></div><div class="inv-footer" style="text-align:center;margin-top:40px;font-size:11px;font-style:italic;opacity:0.7">Cảm ơn quý khách đã tin tưởng sử dụng dịch vụ!</div></div></div></div>`, true);
+}
+window.updInv = (type, val) => { if(type==='title') { document.querySelector('.inv-title').style.color = val; document.querySelector('.inv-total').style.color = val; } }
+window.loadInvImg = (input, type) => { if(input.files && input.files[0]){ const reader = new FileReader(); reader.onload = (e) => { if(type==='logo') { const img=document.getElementById('inv-logo-img'); img.src=e.target.result; img.style.display='block'; } if(type==='sign') { document.querySelector('.inv-sign').style.display='block'; document.getElementById('inv-sign-img').src=e.target.result; } }; reader.readAsDataURL(input.files[0]); } }
+window.downloadInvoiceImage = (id) => { const node = document.getElementById('invoice-node'); const canvas = document.createElement("canvas"); const ctx = canvas.getContext("2d"); const W = 600; const H = 800; canvas.width = W; canvas.height = H; ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,W,H); const titleColor = document.querySelector('.inv-title').style.color; ctx.fillStyle = titleColor; ctx.font = "bold 30px Arial"; ctx.textAlign = "center"; ctx.fillText("HÓA ĐƠN BÁN HÀNG", W/2, 80); ctx.fillStyle = "#000"; ctx.font = "14px Arial"; ctx.fillText(`Mã đơn: #${id}`, W/2, 110); ctx.beginPath(); ctx.moveTo(40, 140); ctx.lineTo(W-40, 140); ctx.strokeStyle="#000"; ctx.stroke(); ctx.textAlign = "left"; ctx.font = "16px Arial"; let y = 180; const rows = node.querySelectorAll('.inv-row'); rows.forEach(r => { const label = r.querySelector('span:first-child').innerText; const val = r.querySelector('span:last-child').innerText; ctx.fillText(label, 50, y); ctx.textAlign="right"; ctx.fillText(val, W-50, y); ctx.textAlign="left"; y += 35; }); y += 20; ctx.fillStyle = titleColor; ctx.font = "bold 24px Arial"; ctx.textAlign="right"; ctx.fillText(document.querySelector('.inv-total').innerText, W-50, y); const logoSrc = document.getElementById('inv-logo-img').src; if(logoSrc && document.getElementById('inv-logo-img').style.display !== 'none') { const logo = new Image(); logo.src = logoSrc; logo.onload = () => { ctx.drawImage(logo, 50, 20, 60, 60); checkSign(); } } else { checkSign(); } function checkSign() { const signSrc = document.getElementById('inv-sign-img').src; if(signSrc && document.querySelector('.inv-sign').style.display !== 'none') { const sign = new Image(); sign.src = signSrc; sign.onload = () => { ctx.drawImage(sign, W-150, y+30, 100, 60); saveCanvas(); } } else { saveCanvas(); } } function saveCanvas() { const link = document.createElement('a'); link.download = `HoaDon_${id}.png`; link.href = canvas.toDataURL(); link.click(); } }
+
+async function renderReports() { const l = await dbGetAll("reports"); document.getElementById("report-list").innerHTML = l.map(r => `<div class="report-card">${r.img ? `<div class="report-img" onclick="openModal('Ảnh','<img src=${r.img} style=width:100%>')"><img src="${r.img}" style="width:100%;height:100%;object-fit:cover"></div>` : ''}<div class="report-content"><div class="report-header"><div class="ticket-id">#${r.id}</div><span class="status-pill ${r.status==='Replied'?'st-replied':'st-pending'}">${r.status}</span></div><div style="font-weight:700">${r.prod}</div><div>${r.desc}</div>${r.reply ? `<div class="admin-reply-area"><div>${r.reply}</div>${r.replyImg?`<img class="reply-img" src="${r.replyImg}">`:''}</div>`:''}</div></div>`).join(""); }
+async function renderActivities() { const l = await dbGetAll("activities"); document.getElementById("activity-list").innerHTML = l.reverse().map(a => `<div class="act-card" onclick='viewActivityDetail(${JSON.stringify(a).replace(/'/g, "&#39;")})'><div class="act-icon-box">${a.type==='order'?'🛒':'📝'}</div><div class="act-info"><div class="act-title">${a.desc}</div><div class="act-meta"><span>${a.actor}</span><span>${a.time}</span></div></div></div>`).join(""); }
+window.viewActivityDetail = (a) => {
+    let content = `<div style="text-align:center;margin-bottom:20px;font-size:16px;color:var(--text-sub)">${a.time}</div>`;
+    let det = {}; try { det = JSON.parse(a.detail || "{}"); } catch(e){}
+    if(a.type === 'order') content += `<div style="background:rgba(255,255,255,0.03); padding:20px; border-radius:12px; border:1px solid var(--border)"><div class="detail-row"><span class="detail-label">Mã Đơn</span><span class="detail-val">#${a.refId}</span></div><div class="detail-row"><span class="detail-label">Sản Phẩm</span><span class="detail-val">${det.product || 'N/A'}</span></div><div class="detail-row"><span class="detail-label">Khách Hàng</span><span class="detail-val">${det.phone || 'N/A'}</span></div><div class="detail-row"><span class="detail-label">Số Tiền</span><span class="detail-val" style="color:var(--success)">${fmtMoney(det.amount||0)}</span></div></div><div class="detail-hl">ĐƠN HÀNG MỚI</div>`;
+    else content += `<div style="text-align:center; padding:20px">${a.desc}</div>`;
+    openModal("Chi Tiết Hoạt Động", content);
+}
+async function renderRewards() {
+    const rws = await dbGetAll("rewards"), reqs = await dbGetAll("requests"), isAdmin = ME.role === "Admin";
+    document.getElementById("reward-grid").innerHTML = rws.map(r => `<div class="card" style="text-align:center; padding:20px; align-items:center">${r.img ? `<img src="${r.img}" style="width:60px;height:60px;object-fit:cover;margin-bottom:10px;border-radius:10px">` : SVG.gift}<div style="font-weight:700; margin-bottom:4px">${r.name}</div><div style="font-size:11px; color:var(--text-sub); margin-bottom:10px">${r.cond ? 'Cần '+r.cond+' đơn' : 'Tự do'}</div>${isAdmin ? `<button class="btn btn-danger" style="width:100%" onclick="delItem('rewards','${r.id}')">Xóa</button>` : `<button class="btn btn-primary" style="width:100%" onclick="reqRedeem('${r.name}','${r.cond}')">Đổi Quà</button>`}</div>`).join("");
+    if(isAdmin) document.getElementById("admin-requests").innerHTML = reqs.filter(x=>x.status==='Pending').map(x => `<div class="req-item"><div><div style="font-weight:700">${x.type}</div><div style="font-size:13px">${x.phone} • ${x.amount||x.item}</div></div><div style="display:flex; gap:4px"><button class="btn btn-sm btn-success" onclick="apprReq('${x.id}')">${SVG.check}</button><button class="btn btn-sm btn-danger" onclick="delItem('requests','${x.id}')">${SVG.trash}</button></div></div>`).join("") || "Không có yêu cầu";
+    if(ME) {
+        const ords = await dbGetAll("orders"), myOrds = ords.filter(o => o.phone === ME.phone);
+        const rev = myOrds.reduce((s,o)=>s+Number(o.amount||0),0);
+        const used = reqs.filter(r=>r.phone===ME.phone && r.status==='Approved').reduce((s,r)=>s+Number(r.amount||0),0);
+        const bal = (rev * (COMMISSION_RATE/100)) - used; // Apply dynamic rate
+        document.getElementById("wallet-balance").innerText = fmtMoney(bal);
+        // Also update profile wallet
+        if(document.getElementById("prof-wallet")) document.getElementById("prof-wallet").innerText = fmtMoney(bal);
+        
+        const btnW = document.getElementById("btn-withdraw");
+        if(bal >= 200000) { btnW.classList.remove("btn-disabled"); btnW.classList.add("btn-gold"); btnW.innerText = "RÚT TIỀN NGAY"; btnW.onclick = () => withdrawModal(); } 
+    }
+}
+async function renderProfile() { if(!ME) return; document.getElementById("prof-name-big").innerText = ME.name; document.getElementById("prof-role-big").innerText = ME.role; renderRewards(); const l = await dbGetAll("orders"), my = l.filter(o => o.phone === ME.phone); document.getElementById("tb-my-orders").innerHTML = my.map(o => `<tr><td>${o.product}</td><td>${fmtMoney(o.amount)}</td><td>${stdDate(o.buyDate)}</td></tr>`).join(""); const rws = await dbGetAll("rewards"); const giftArea = document.getElementById("gift-area"); let eligible = false; rws.forEach(r => { if(my.length >= Number(r.cond || 0)) eligible = true; }); if(eligible) giftArea.style.display = "block"; else giftArea.style.display = "none"; }
+
+// --- SETTINGS (FIXED) ---
+async function renderSettings() {
+    const l = await dbGetAll("users");
+    const q = (document.getElementById("search-user")?.value || "").toLowerCase();
+    document.getElementById("st-users").innerText = l.length;
+    document.getElementById("st-admins").innerText = l.filter(u=>u.role==='Admin').length;
+    document.getElementById("st-staffs").innerText = l.filter(u=>u.role==='Staff' || u.role==='CTV').length;
+
+    document.getElementById("tb-users").innerHTML = l.filter(u => u.username.toLowerCase().includes(q)).map(u => {
+        const isLocked = u.status === 'Locked';
+        return `<tr>
+            <td><div style="font-weight:700">${u.username}</div><div style="font-size:11px;color:var(--text-sub)">${u.name||'Chưa đặt tên'}</div></td>
+            <td>${u.phone || '-'}</td>
+            <td><span class="role-badge ${u.role==='Admin'?'role-admin':(u.role==='Khách Hàng'?'role-user':'role-staff')}">${u.role}</span></td>
+            <td><span style="color:${isLocked?'var(--danger)':'var(--success)'};font-weight:600;font-size:12px">● ${isLocked?'Đã khóa':'Hoạt động'}</span></td>
+            <td style="text-align:right; display:flex; gap:6px; justify-content:flex-end">
+                <button class="btn btn-sm btn-primary" onclick="editUser('${u.username}')">${SVG.edit}</button>
+                <button class="btn btn-sm ${isLocked?'btn-success':'btn-danger'}" title="${isLocked?'Mở Khóa':'Khóa'}" onclick="lockUser('${u.username}')">${isLocked ? SVG.unlock : SVG.lock}</button>
+                <button class="btn btn-sm btn-danger" onclick="delItem('users','${u.username}')">${SVG.trash}</button>
+            </td>
+        </tr>`
+    }).join("");
+}
+
+// ACTIONS
+window.saveOrd = async () => { const ph = document.getElementById("o-ph").value; const file = document.getElementById("o-img-file").files[0]; let imgData = ""; if(file) imgData = await compressImage(file); const orderData = {id:"OD"+Date.now(), product:document.getElementById("o-pr").value, phone: ph, amount: document.getElementById("o-am").value, buyDate: stdDate(document.getElementById("o-buy").value), expDate: stdDate(document.getElementById("o-exp").value), img: imgData}; await dbPut("orders", orderData); await checkTierUpgrade(ph); await logActivity('order', ME.name, `Tạo đơn hàng: ${orderData.product}`, orderData.id, orderData); closeModal(); renderOrders(); renderCustomers(); };
+window.saveEditOrd = async () => { if(!currentEditId) return; const o = await dbGet("orders", currentEditId); if(o) { const file = document.getElementById("e-img-file").files[0]; if(file) o.img = await compressImage(file); o.product = document.getElementById("e-prod").value; o.phone = document.getElementById("e-ph").value; o.amount = document.getElementById("e-amt").value; o.buyDate = document.getElementById("e-buy").value; o.expDate = document.getElementById("e-exp").value; await dbPut("orders", o); await logActivity('edit', ME.name, `Sửa đơn hàng: ${o.product}`, o.id, o); closeModal(); renderOrders(); } }
+window.savePri = async () => { const file = document.getElementById("p-img-file").files[0]; let imgData = ""; if(file) imgData = await compressImage(file); await dbPut("pricing", {id:"P"+Date.now(), name:document.getElementById("p-nm").value, type:document.getElementById("p-tp").value, dur:document.getElementById("p-dur").value, p1:document.getElementById("p-p1").value, p2:document.getElementById("p-p2").value, p3:document.getElementById("p-p3").value, img: imgData, note:document.getElementById("p-nt").value}); closeModal(); renderPricing(); };
+window.saveEditPri = async () => { if(!currentEditPricingId) return; const p = await dbGet("pricing", currentEditPricingId); if(p) { const file = document.getElementById("ep-img-file").files[0]; if(file) p.img = await compressImage(file); p.name = document.getElementById("ep-nm").value; p.type = document.getElementById("ep-tp").value; p.dur = document.getElementById("ep-dur").value; p.p1 = document.getElementById("ep-p1").value; p.p2 = document.getElementById("ep-p2").value; p.p3 = document.getElementById("ep-p3").value; p.note = document.getElementById("ep-nt").value; await dbPut("pricing", p); closeModal(); renderPricing(); } }
+window.saveEditCus = async () => { if(!currentEditCusId) return; const c = await dbGet("customers", currentEditCusId); if(c) { c.name = document.getElementById("en-nm").value; c.phone = document.getElementById("en-ph").value; c.status = document.getElementById("en-st").value; c.note = document.getElementById("en-nt").value; await dbPut("customers", c); closeModal(); renderCustomers(); } }
+window.saveUser = async () => { 
+    const perms = []; 
+    document.querySelectorAll('.modal-box.open .perm-item input:checked').forEach(cb => perms.push(cb.value)); 
+    if(perms.length === 0) document.querySelectorAll('.perm-item input:checked').forEach(cb => perms.push(cb.value));
+    await dbPut("users", {
+        username: document.getElementById("u-us").value, 
+        password: document.getElementById("u-ps").value, 
+        name: document.getElementById("u-nm").value, 
+        phone: document.getElementById("u-ph").value, 
+        role: document.getElementById("u-rl").value, 
+        permissions: perms.join(','), 
+        status: 'Active'
+    }); 
+    closeModal(); renderSettings(); alert("Đã tạo tài khoản thành công!"); 
+}
+window.saveEditUser = async () => { if(!currentEditUserId) return; const u = await dbGet("users", currentEditUserId); if(u) { u.password = document.getElementById("eu-ps").value; u.name = document.getElementById("eu-nm").value; u.phone = document.getElementById("eu-ph").value; u.role = document.getElementById("eu-rl").value; const perms = []; document.querySelectorAll('.perm-item input:checked').forEach(cb => perms.push(cb.value)); u.permissions = perms.join(','); await dbPut("users", u); closeModal(); renderSettings(); alert("Đã cập nhật!"); } }
+window.lockUser = async (id) => { const u = await dbGet("users", id); if(u) { u.status = u.status === 'Locked' ? 'Active' : 'Locked'; await dbPut("users", u); renderSettings(); } }
+window.delItem = async (t, id) => { if(confirm("Xóa?")) { await dbDel(t, id); switchTab(ME.role==='Admin'?'home':'profile'); } };
+window.openRenewModal = (id) => { currentRenewId = id; openModal("Gia Hạn Dịch Vụ", `<div style="text-align:center; margin-bottom:20px; color:var(--text-sub)">Chọn gói thời gian cần cộng thêm</div><div style="display:grid; grid-template-columns:1fr 1fr; gap:16px"><button class="btn btn-primary" onclick="confirmRenew(30)">+ 1 Tháng</button><button class="btn btn-primary" onclick="confirmRenew(90)">+ 3 Tháng</button><button class="btn btn-primary" onclick="confirmRenew(180)">+ 6 Tháng</button><button class="btn btn-primary" onclick="confirmRenew(365)">+ 1 Năm</button></div>`); }
+window.confirmRenew = async (days) => { if(!currentRenewId) return; const o = await dbGet("orders", currentRenewId); if(o) { const curExp = parseVN(stdDate(o.expDate)); const base = (new Date() > curExp) ? new Date() : curExp; o.expDate = stdDate(addDays(base, days).toISOString().split('T')[0]); await dbPut("orders", o); closeModal(); renderOrders(); alert("Gia hạn thành công!"); } }
+window.submitReport = async () => { const file = document.getElementById("r-img-file").files[0]; let imgData = ""; if(file) imgData = await compressImage(file); await dbPut("reports", {id: "RP"+Date.now(), prod: document.getElementById("r-prod").value, desc: document.getElementById("r-desc").value, img: imgData, name: ME.name, phone: ME.phone, status: 'Pending'}); alert("Đã gửi!"); renderReports(); }
+
+// FIX: NÚT ZALO
+window.withdrawModal = () => openModal("Rút Tiền", `<div style="display:flex; flex-direction:column; gap:10px"><div style="text-align:center">Nhập số tiền muốn rút</div><input id="w-amt" placeholder="Số tiền"><div class="form-grid"><input id="w-bank" placeholder="Ngân hàng"><input id="w-acc" placeholder="Số tài khoản"></div><button class="btn btn-gold" onclick="reqWith()">Gửi Yêu Cầu</button><button class="btn btn-zalo" onclick="openZalo()">${SVG.zalo} Liên hệ Zalo Admin: 0367629620</button></div>`);
+
+window.reqWith = async () => { await dbPut("requests", {id:"RQ"+Date.now(), type:'withdraw', phone:ME.phone, amount:document.getElementById("w-amt").value, bank:document.getElementById("w-bank").value, acc:document.getElementById("w-acc").value, status:'Pending'}); closeModal(); alert("Đã gửi!"); renderRewards(); };
+window.reqRedeem = async (nm, cond) => { if(cond) { const ords = await dbGetAll("orders"); const myCount = ords.filter(o=>o.phone===ME.phone).length; if(myCount < Number(cond)) return alert(`Bạn cần mua đủ ${cond} đơn hàng để đổi quà này!`); } if(confirm("Đổi quà này?")) { await dbPut("requests", {id:"RQ"+Date.now(), type:'redeem', phone:ME.phone, item:nm, status:'Pending'}); alert("Đã gửi yêu cầu!"); } };
+window.apprReq = async (id) => { const r = await dbGet("requests", id); r.status='Approved'; await dbPut("requests", r); renderRewards(); };
+
+// FIX: NÚT TẢI ẢNH QUÀ
+window.addRewardModal = () => openModal("Thêm Quà", `<div style="display:flex; flex-direction:column; gap:16px"><div class="form-grid"><div class="form-group"><label>Tên quà tặng</label><input id="rw-nm"></div><div class="form-group"><label>Số đơn yêu cầu</label><input id="rw-cond" placeholder="VD: 5"></div></div><div class="form-group"><label class="upload-box" style="padding:15px"><div style="font-size:20px">🎁</div><div>Nhấn để tải ảnh quà lên</div><input type="file" id="rw-img-file" hidden onchange="alert('Đã chọn ảnh!')"></label></div><button class="btn btn-primary" onclick="saveRw()">Lưu Quà</button></div>`);
+window.saveRw = async () => { const file = document.getElementById("rw-img-file").files[0]; let imgData = ""; if(file) imgData = await compressImage(file); await dbPut("rewards", {id:"RW"+Date.now(), name:document.getElementById("rw-nm").value, cond:document.getElementById("rw-cond").value, img:imgData}); closeModal(); renderRewards(); };
+async function checkTierUpgrade(phone){ const ords = await dbGetAll("orders"); const total = ords.filter(o => o.phone === phone).reduce((s,o) => s + Number(o.amount), 0); const customers = await dbGetAll("customers"); const cus = customers.find(c => c.phone === phone); if(cus) { let newTier = cus.tier; if(total >= 5000000) newTier = "Đại lý"; else if(total >= 500000) newTier = "CTV"; if(newTier !== cus.tier) { cus.tier = newTier; await dbPut("customers", cus); alert(`Chúc mừng! Khách hàng ${cus.name} đã được thăng hạng lên: ${newTier}`); } } }
+async function logActivity(type, actor, desc, refId, detailObj = null) { await dbPut("activities", {id:"ACT"+Date.now(), type, actor, desc, refId, time:new Date().toLocaleString('vi-VN'), detail: detailObj?JSON.stringify(detailObj):""}); }
+window.backupData = async () => { const data = { users: await dbGetAll("users"), customers: await dbGetAll("customers"), orders: await dbGetAll("orders"), pricing: await dbGetAll("pricing"), rewards: await dbGetAll("rewards"), requests: await dbGetAll("requests"), reports: await dbGetAll("reports"), activities: await dbGetAll("activities") }; const blob = new Blob([JSON.stringify(data, null, 2)], {type: "application/json"}); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `LDC_Backup_${todayYMD()}.json`; a.click(); }
+window.restoreData = async (input) => { if(input.files && input.files[0]) { if(!confirm("Dữ liệu cũ sẽ bị xóa! Chắc chắn?")) return; const reader = new FileReader(); reader.onload = async (e) => { try { const data = JSON.parse(e.target.result); loading(true); for(const k in data) { for(const item of data[k]) await dbPut(k, item); } loading(false); alert("Xong!"); location.reload(); } catch(e) { loading(false); alert("File lỗi!"); } }; reader.readAsText(input.files[0]); } }
+
+// MODAL LOADERS
+window.addCustomerModal = () => openModal("Thêm Khách Hàng", `<div style="display:flex; flex-direction:column; gap:10px"><input id="n-nm" placeholder="Tên khách hàng"><input id="n-ph" placeholder="Số điện thoại"><select id="n-st"><option>Mới</option><option>Tiềm năng</option><option>Chốt</option><option>Hủy</option></select><textarea id="n-nt" placeholder="Ghi chú (Sở thích, lưu ý...)" rows="3"></textarea><button class="btn btn-primary" onclick="saveCus()">Lưu Hồ Sơ</button></div>`);
+window.editCus = async (id) => { currentEditCusId = id; const c = await dbGet("customers", id); if(c) { openModal("Sửa Khách Hàng", `<div style="display:flex; flex-direction:column; gap:10px"><input id="en-nm" value="${c.name}"><input id="en-ph" value="${c.phone}"><select id="en-st"><option ${c.status==='Mới'?'selected':''}>Mới</option><option ${c.status==='Tiềm năng'?'selected':''}>Tiềm năng</option><option ${c.status==='Chốt'?'selected':''}>Chốt</option><option ${c.status==='Hủy'?'selected':''}>Hủy</option></select><textarea id="en-nt" rows="3">${c.note||''}</textarea><button class="btn btn-primary" onclick="saveEditCus()">Lưu Thay Đổi</button></div>`); } }
+window.addOrderModal = () => openModal("Tạo Đơn Hàng Mới", `<div style="display:flex; flex-direction:column; gap:16px"><div class="form-grid"><div class="form-group"><label>Sản phẩm</label><input id="o-pr" placeholder="Nhập tên sản phẩm..."></div><div class="form-group"><label>SĐT Khách hàng</label><input id="o-ph" placeholder="Nhập số điện thoại..."></div></div><div class="form-grid"><div class="form-group"><label>Số tiền (VNĐ)</label><input id="o-am" type="number" placeholder="Ví dụ: 100000"></div><div class="form-group"><label>Thời hạn (Chọn nhanh)</label><select id="o-dur" onchange="autoCalcExp()"><option value="30">1 Tháng</option><option value="90">3 Tháng</option><option value="180">6 Tháng</option><option value="365">1 Năm</option></select></div></div><div class="form-grid"><div class="form-group"><label>Ngày mua</label><input id="o-buy" type="date" value="${todayYMD()}"></div><div class="form-group"><label>Ngày hết hạn</label><input id="o-exp" type="date"></div></div><div class="form-group"><label>Ảnh Sản Phẩm (Tùy chọn)</label><input type="file" id="o-img-file" accept="image/*"></div><button class="btn btn-success" style="margin-top:10px; width:100%" onclick="saveOrd()">Lưu & Tính Hạng</button></div>`);
+window.autoCalcExp = () => { const buy = document.getElementById("o-buy").value; const days = Number(document.getElementById("o-dur").value); if(buy) { const d = addDays(new Date(buy), days); document.getElementById("o-exp").value = d.toISOString().split('T')[0]; } }
+setTimeout(() => { if(document.getElementById("o-dur")) autoCalcExp(); }, 500);
+window.editOrder = async (id) => { currentEditId = id; const o = await dbGet("orders", id); if(o) { openModal("Chỉnh Sửa Đơn Hàng", `<div style="display:flex; flex-direction:column; gap:16px"><div class="form-grid"><div class="form-group"><label>Sản phẩm</label><input id="e-prod" value="${o.product}"></div><div class="form-group"><label>Khách hàng</label><input id="e-ph" value="${o.phone}"></div></div><div class="form-group"><label>Số tiền</label><input id="e-amt" value="${o.amount}"></div><div class="form-grid"><div class="form-group"><label>Ngày mua</label><input id="e-buy" type="date" value="${stdDate(o.buyDate)}"></div><div class="form-group"><label>Ngày hết hạn</label><input id="e-exp" type="date" value="${stdDate(o.expDate)}"></div></div><div class="form-group"><label>Ảnh Mới (Nếu cần)</label><input type="file" id="e-img-file" accept="image/*"></div><button class="btn btn-primary" onclick="saveEditOrd()">Cập nhật thay đổi</button></div>`); } }
+window.saveEditOrd = async () => { if(!currentEditId) return; const o = await dbGet("orders", currentEditId); if(o) { const file = document.getElementById("e-img-file").files[0]; if(file) o.img = await compressImage(file); o.product = document.getElementById("e-prod").value; o.phone = document.getElementById("e-ph").value; o.amount = document.getElementById("e-amt").value; o.buyDate = document.getElementById("e-buy").value; o.expDate = document.getElementById("e-exp").value; await dbPut("orders", o); await logActivity('edit', ME.name, `Sửa đơn hàng: ${o.product}`, o.id, o); closeModal(); renderOrders(); } }
+window.addPricingModal = () => openModal("Thêm Sản Phẩm Mới", `<div style="display:flex; flex-direction:column; gap:16px"><div class="form-grid"><div class="form-group"><label>Tên sản phẩm</label><input id="p-nm"></div><div class="form-group"><label>Loại</label><input id="p-tp"></div></div><div class="form-grid"><div class="form-group"><label>Thời hạn</label><input id="p-dur" placeholder="VD: Vĩnh viễn"></div><div class="form-group"><label>Tải Ảnh Lên</label><input type="file" id="p-img-file" accept="image/*"></div></div><div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:16px"><div class="form-group"><label>Giá Khách</label><input id="p-p1" type="number"></div><div class="form-group"><label style="color:var(--gold)">Giá CTV</label><input id="p-p2" type="number"></div><div class="form-group"><label style="color:var(--agent)">Giá Đại lý</label><input id="p-p3" type="number"></div></div><div class="form-group"><label>Ghi chú</label><textarea id="p-nt" rows="2"></textarea></div><button class="btn btn-primary" style="width:100%" onclick="savePri()">Lưu Sản Phẩm</button></div>`);
+window.editPricing = async (id) => { currentEditPricingId = id; const p = await dbGet("pricing", id); if(p) { openModal("Sửa Sản Phẩm", `<div style="display:flex; flex-direction:column; gap:16px"><div class="form-grid"><div class="form-group"><label>Tên sản phẩm</label><input id="ep-nm" value="${p.name}"></div><div class="form-group"><label>Loại</label><input id="ep-tp" value="${p.type}"></div></div><div class="form-grid"><div class="form-group"><label>Thời hạn</label><input id="ep-dur" value="${p.dur}"></div><div class="form-group"><label>Ảnh Mới (Nếu cần)</label><input type="file" id="ep-img-file" accept="image/*"></div></div><div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:16px"><div class="form-group"><label>Giá Khách</label><input id="ep-p1" type="number" value="${p.p1}"></div><div class="form-group"><label style="color:var(--gold)">Giá CTV</label><input id="ep-p2" type="number" value="${p.p2}"></div><div class="form-group"><label style="color:var(--agent)">Giá Đại lý</label><input id="ep-p3" type="number" value="${p.p3}"></div></div><div class="form-group"><label>Ghi chú</label><textarea id="ep-nt" rows="2">${p.note}</textarea></div><button class="btn btn-primary" style="width:100%" onclick="saveEditPri()">Cập nhật</button></div>`); } }
+window.saveEditPri = async () => { if(!currentEditPricingId) return; const p = await dbGet("pricing", currentEditPricingId); if(p) { const file = document.getElementById("ep-img-file").files[0]; if(file) p.img = await compressImage(file); p.name = document.getElementById("ep-nm").value; p.type = document.getElementById("ep-tp").value; p.dur = document.getElementById("ep-dur").value; p.p1 = document.getElementById("ep-p1").value; p.p2 = document.getElementById("ep-p2").value; p.p3 = document.getElementById("ep-p3").value; p.note = document.getElementById("ep-nt").value; await dbPut("pricing", p); closeModal(); renderPricing(); } }
+window.addUserModal = () => openModal("Tạo Tài Khoản Mới", `<div style="display:grid; grid-template-columns: 1fr 1fr; gap:24px"><div><div class="form-group"><label>Tên đăng nhập</label><input id="u-us"></div><div class="form-group"><label>Mật khẩu</label><input id="u-ps"></div><div class="form-group"><label>Họ tên đầy đủ</label><input id="u-nm"></div><div class="form-group"><label>Số điện thoại</label><input id="u-ph"></div><div class="form-group"><label>Vai trò</label><select id="u-rl"><option>Khách Hàng</option><option>CTV</option><option>Staff</option><option>Admin</option></select></div></div><div><label style="margin-bottom:10px;display:block">Quyền Truy Cập</label><div class="perm-grid"><label class="perm-item"><input type="checkbox" value="home" checked> Trang chủ</label><label class="perm-item"><input type="checkbox" value="customers"> Khách hàng</label><label class="perm-item"><input type="checkbox" value="orders"> Đơn hàng</label><label class="perm-item"><input type="checkbox" value="reports"> Báo cáo</label><label class="perm-item"><input type="checkbox" value="pricing"> Bảng giá</label><label class="perm-item"><input type="checkbox" value="rewards"> Phần thưởng</label><label class="perm-item"><input type="checkbox" value="settings"> Cài đặt</label><label class="perm-item"><input type="checkbox" value="profile" checked> Cá nhân</label></div></div></div><button class="btn btn-primary" style="width:100%;margin-top:20px" onclick="saveUser()">Lưu Tài Khoản</button>`, true);
+window.editUser = async (id) => { currentEditUserId = id; const u = await dbGet("users", id); if(u) { let permArr = u.permissions ? u.permissions.split(',') : []; openModal("Sửa Tài Khoản", `<div style="display:grid; grid-template-columns: 1fr 1fr; gap:24px"><div><div class="form-group"><label>Tên đăng nhập</label><input value="${u.username}" disabled style="opacity:0.6"></div><div class="form-group"><label>Mật khẩu</label><input id="eu-ps" value="${u.password}"></div><div class="form-group"><label>Họ tên</label><input id="eu-nm" value="${u.name}"></div><div class="form-group"><label>Số điện thoại</label><input id="eu-ph" value="${u.phone}"></div><div class="form-group"><label>Vai trò</label><select id="eu-rl"><option ${u.role==='Khách Hàng'?'selected':''}>Khách Hàng</option><option ${u.role==='CTV'?'selected':''}>CTV</option><option ${u.role==='Staff'?'selected':''}>Staff</option><option ${u.role==='Admin'?'selected':''}>Admin</option></select></div></div><div><label>Quyền Truy Cập</label><div class="perm-grid"><label class="perm-item"><input type="checkbox" value="home" ${permArr.includes('home')?'checked':''}> Trang chủ</label><label class="perm-item"><input type="checkbox" value="customers" ${permArr.includes('customers')?'checked':''}> Khách hàng</label><label class="perm-item"><input type="checkbox" value="orders" ${permArr.includes('orders')?'checked':''}> Đơn hàng</label><label class="perm-item"><input type="checkbox" value="reports" ${permArr.includes('reports')?'checked':''}> Báo cáo</label><label class="perm-item"><input type="checkbox" value="pricing" ${permArr.includes('pricing')?'checked':''}> Bảng giá</label><label class="perm-item"><input type="checkbox" value="rewards" ${permArr.includes('rewards')?'checked':''}> Phần thưởng</label><label class="perm-item"><input type="checkbox" value="settings" ${permArr.includes('settings')?'checked':''}> Cài đặt</label></div></div></div><button class="btn btn-primary" style="width:100%;margin-top:20px" onclick="saveEditUser()">Cập Nhật</button>`, true); } }
+window.saveEditUser = async () => { if(!currentEditUserId) return; const u = await dbGet("users", currentEditUserId); if(u) { u.password = document.getElementById("eu-ps").value; u.name = document.getElementById("eu-nm").value; u.phone = document.getElementById("eu-ph").value; u.role = document.getElementById("eu-rl").value; const perms = []; document.querySelectorAll('.perm-item input:checked').forEach(cb => perms.push(cb.value)); u.permissions = perms.join(','); await dbPut("users", u); closeModal(); renderSettings(); alert("Đã cập nhật!"); } }
+window.lockUser = async (id) => { const u = await dbGet("users", id); if(u) { u.status = u.status === 'Locked' ? 'Active' : 'Locked'; await dbPut("users", u); renderSettings(); } }
+
+initApp();
+</script>
+</body>
+</html>
